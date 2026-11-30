@@ -3,190 +3,209 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cocina Segura — Centro de Monitoreo IoT</title>
+<title>COCINA SEGURA // Centro de Control IoT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
 :root{
-  --bg:#F1F5F9;
-  --surface:#FFFFFF;
-  --surface-2:#F8FAFC;
-  --border:#E2E8F0;
-  --border-strong:#CBD5E1;
-  --ink:#0F172A;
-  --ink-muted:#475569;
-  --ink-soft:#64748B;
-  --brand:#2563EB;
-  --brand-hover:#1D4ED8;
-  --brand-soft:#EFF6FF;
-  --ok:#059669;
-  --ok-soft:#ECFDF5;
-  --danger:#DC2626;
-  --danger-soft:#FEF2F2;
-  --warn:#D97706;
-  --radius-xl:24px;
-  --radius-lg:18px;
-  --radius-md:12px;
-  --shadow-sm:0 1px 2px rgba(15,23,42,.04);
-  --shadow-md:0 8px 24px -4px rgba(15,23,42,.07), 0 2px 6px -1px rgba(15,23,42,.04);
-  --shadow-lg:0 20px 35px -10px rgba(15,23,42,.14);
-  --sans:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --bg:#070B14;
+  --bg-grad:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56,189,248,.13), transparent);
+  --panel:#0F172A;
+  --panel-2:#162033;
+  --border:rgba(148,163,184,.14);
+  --border-hi:rgba(148,163,184,.28);
+  --text:#F8FAFC;
+  --text-dim:#94A3B8;
+  --text-mute:#64748B;
+  --accent:#38BDF8;
+  --accent-btn:#2563EB;
+  --ok:#10B981;
+  --ok-bg:rgba(16,185,129,.12);
+  --danger:#EF4444;
+  --danger-bg:rgba(239,68,68,.14);
+  --warn:#F59E0B;
+  --display:"Space Grotesk", sans-serif;
+  --sans:"Inter", sans-serif;
   --mono:"JetBrains Mono", monospace;
 }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   margin:0;
-  background:radial-gradient(circle at 15% 0%, #E2E8F0 0%, var(--bg) 42%);
-  color:var(--ink);
-  font:400 15.5px/1.6 var(--sans);
+  background:var(--bg);
+  background-image:var(--bg-grad);
+  color:var(--text);
+  font:400 15px/1.6 var(--sans);
   min-height:100vh;
 }
 img{display:block;max-width:100%}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* ===== barra superior ===== */
-.topbar{
+/* ===== navbar oscura flotante ===== */
+.nav-bar{
   position:sticky;
   top:0;
-  z-index:30;
-  background:rgba(241,245,249,.82);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  border-bottom:1px solid rgba(203,213,225,.7);
+  z-index:40;
+  background:rgba(7,11,20,.82);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
 }
-.envoltura{max-width:1220px;margin:0 auto;padding:0 22px}
-.cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0}
-.marca{
-  font:800 19px/1 var(--sans);
-  letter-spacing:-.02em;
+.envoltura{max-width:1280px;margin:0 auto;padding:0 24px}
+.cabecera{
   display:flex;
   align-items:center;
-  gap:11px;
-  color:var(--ink);
+  justify-content:space-between;
+  gap:16px;
+  height:68px;
 }
-.marca-icono{
+.marca{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font:800 19px/1 var(--display);
+  letter-spacing:-.02em;
+}
+.marca-logo{
   width:38px;height:38px;
-  border-radius:11px;
-  background:linear-gradient(135deg,#1E293B,#0F172A);
-  color:#fff;
+  border-radius:10px;
+  background:linear-gradient(135deg,#0EA5E9,#2563EB);
   display:grid;
   place-items:center;
-  box-shadow:0 4px 10px rgba(15,23,42,.18);
+  color:#fff;
+  box-shadow:0 0 20px rgba(14,165,233,.35);
 }
-.marca-icono svg{width:21px;height:21px}
-.marca span small{
+.marca-logo svg{width:20px;height:20px}
+.marca-sub{
   display:block;
-  font:600 11px/1.2 var(--sans);
-  letter-spacing:.04em;
+  font:600 10.5px/1.2 var(--mono);
+  letter-spacing:.12em;
+  color:var(--accent);
   text-transform:uppercase;
-  color:var(--ink-soft);
-  margin-top:2px;
+  margin-top:3px;
 }
+
+.nav-links{display:flex;gap:6px}
+.nav-links a{
+  text-decoration:none;
+  color:var(--text-dim);
+  font:600 13px/1 var(--sans);
+  padding:8px 13px;
+  border-radius:8px;
+  transition:all .15s;
+}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+@media (max-width:860px){.nav-links{display:none}}
 
 .conexion{
   display:inline-flex;
   align-items:center;
   gap:9px;
-  font:600 13.5px/1 var(--sans);
-  color:var(--ink-muted);
-  background:var(--surface);
-  border:1px solid var(--border);
-  padding:8px 14px;
+  font:600 12.5px/1 var(--mono);
+  color:var(--text-dim);
+  background:var(--panel);
+  border:1px solid var(--border-hi);
+  padding:9px 14px;
   border-radius:999px;
-  box-shadow:var(--shadow-sm);
 }
-.punto{width:9px;height:9px;border-radius:50%;background:#94A3B8;flex:none}
-.conexion.viva{border-color:#A7F3D0;background:#ECFDF5;color:#065F46}
-.conexion.viva .punto{
-  background:var(--ok);
-  box-shadow:0 0 0 0 rgba(5,150,105,.5);
-  animation:pulso 2s infinite;
-}
-.conexion.caida{border-color:#FECACA;background:#FEF2F2;color:#991B1B}
+.punto{width:8px;height:8px;border-radius:50%;background:var(--text-mute)}
+.conexion.viva{border-color:rgba(16,185,129,.4);color:#6EE7B7;background:rgba(16,185,129,.08)}
+.conexion.viva .punto{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.8s infinite}
+.conexion.caida{border-color:rgba(239,68,68,.4);color:#FCA5A5;background:rgba(239,68,68,.08)}
 .conexion.caida .punto{background:var(--danger)}
-@keyframes pulso{
-  0%{box-shadow:0 0 0 0 rgba(5,150,105,.55)}
-  70%{box-shadow:0 0 0 7px rgba(5,150,105,0)}
-  100%{box-shadow:0 0 0 0 rgba(5,150,105,0)}
-}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 
-/* ===== hero / estado principal ===== */
-.main-wrap{padding-top:24px}
+/* ===== contenedor principal ===== */
+.dashboard{padding:26px 0 40px}
+
+/* ===== banner de estado command center ===== */
 .estado{
-  border-radius:var(--radius-xl);
-  padding:36px 38px 34px;
-  background:linear-gradient(135deg,#1E293B 0%,#0F172A 100%);
-  color:#fff;
+  border-radius:20px;
+  padding:32px 36px;
+  background:linear-gradient(125deg,#111827 0%,#1E293B 100%);
+  border:1px solid var(--border-hi);
   position:relative;
   overflow:hidden;
-  box-shadow:var(--shadow-lg);
-  transition:background .45s ease, transform .3s ease;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  box-shadow:0 24px 48px -12px rgba(0,0,0,.55);
+  transition:all .4s ease;
 }
-.estado::after{
+.estado::before{
   content:"";
   position:absolute;
-  inset:0;
-  background:radial-gradient(circle at 88% 20%, rgba(255,255,255,.14), transparent 55%);
-  pointer-events:none;
+  left:0;top:0;bottom:0;
+  width:6px;
+  background:var(--text-mute);
 }
-.estado[data-nivel="ok"]{background:linear-gradient(135deg,#059669 0%,#064E3B 100%)}
+.estado[data-nivel="ok"]{
+  background:linear-gradient(125deg,#062C22 0%,#0F172A 85%);
+  border-color:rgba(16,185,129,.35);
+}
+.estado[data-nivel="ok"]::before{background:var(--ok);box-shadow:0 0 20px var(--ok)}
+
 .estado[data-nivel="alerta"]{
-  background:linear-gradient(135deg,#EF4444 0%,#991B1B 100%);
-  animation:alertaGlow 2.4s infinite alternate;
+  background:linear-gradient(125deg,#450A0A 0%,#18080D 90%);
+  border-color:rgba(239,68,68,.65);
+  animation:dangerPulse 2s infinite alternate;
 }
-.estado[data-nivel="aviso"]{background:linear-gradient(135deg,#2563EB 0%,#1E3A8A 100%)}
-.estado[data-nivel="sin"]{background:linear-gradient(135deg,#334155 0%,#1E293B 100%)}
-@keyframes alertaGlow{
-  from{box-shadow:0 16px 34px -8px rgba(220,38,38,.45)}
-  to{box-shadow:0 22px 44px -6px rgba(220,38,38,.7)}
+.estado[data-nivel="alerta"]::before{background:var(--danger);box-shadow:0 0 24px var(--danger)}
+@keyframes dangerPulse{
+  from{box-shadow:0 12px 32px -6px rgba(239,68,68,.3)}
+  to{box-shadow:0 18px 46px -4px rgba(239,68,68,.6)}
 }
-.estado-badge{
+
+.estado[data-nivel="aviso"]{
+  background:linear-gradient(125deg,#172554 0%,#0F172A 85%);
+  border-color:rgba(56,189,248,.45);
+}
+.estado[data-nivel="aviso"]::before{background:var(--accent);box-shadow:0 0 20px var(--accent)}
+
+.estado-info{position:relative;z-index:2}
+.estado-tag{
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  font:700 12px/1 var(--sans);
-  letter-spacing:.06em;
+  gap:8px;
+  font:700 11px/1 var(--mono);
+  letter-spacing:.12em;
   text-transform:uppercase;
-  background:rgba(255,255,255,.16);
-  border:1px solid rgba(255,255,255,.22);
+  color:var(--text-dim);
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--border);
   padding:6px 12px;
-  border-radius:999px;
+  border-radius:6px;
   margin-bottom:14px;
 }
 .estado h1{
   margin:0;
-  font:800 clamp(30px,5vw,56px)/1.04 var(--sans);
+  font:800 clamp(28px,4.5vw,48px)/1.06 var(--display);
   letter-spacing:-.03em;
-  max-width:18ch;
+  color:#fff;
 }
 .estado p{
-  margin:14px 0 0;
-  font-size:17px;
-  max-width:56ch;
-  color:rgba(255,255,255,.9);
-  line-height:1.5;
+  margin:10px 0 0;
+  font-size:16px;
+  max-width:62ch;
+  color:#CBD5E1;
 }
 .quemadores{
-  position:absolute;
-  right:-24px;
-  top:-24px;
-  width:270px;
-  height:270px;
-  opacity:.12;
-  pointer-events:none;
+  width:190px;height:190px;
+  opacity:.16;
+  flex:none;
 }
-@media (max-width:640px){
-  .estado{padding:26px 22px}
+@media (max-width:720px){
+  .estado{padding:24px 22px}
   .quemadores{display:none}
 }
 
-/* ===== tarjetas de sensores ===== */
+/* ===== grid de telemetria (4 sensores) ===== */
 .plancha{
   display:grid;
   grid-template-columns:repeat(4,1fr);
@@ -194,100 +213,168 @@ button,input{font:inherit;color:inherit}
   margin-top:20px;
 }
 .lectura{
-  background:var(--surface);
+  background:var(--panel);
   border:1px solid var(--border);
-  border-radius:var(--radius-lg);
+  border-radius:16px;
   padding:20px 22px;
-  box-shadow:var(--shadow-md);
   position:relative;
-  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  overflow:hidden;
+  transition:transform .2s, border-color .2s;
 }
-.lectura:hover{transform:translateY(-2px);box-shadow:0 12px 26px -6px rgba(15,23,42,.1)}
-.lectura-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lectura:hover{transform:translateY(-2px);border-color:var(--border-hi)}
+.lectura::after{
+  content:"";
+  position:absolute;
+  top:0;left:20px;right:20px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,rgba(148,163,184,.35),transparent);
+}
+.lectura-head{display:flex;align-items:center;justify-content:space-between}
 .lectura .nombre{
-  font:700 13px/1.2 var(--sans);
+  font:700 12px/1 var(--mono);
+  letter-spacing:.08em;
   text-transform:uppercase;
-  letter-spacing:.04em;
-  color:var(--ink-soft);
+  color:var(--text-dim);
 }
-.lectura-ico{
-  width:34px;height:34px;
-  border-radius:10px;
-  background:var(--surface-2);
+.sensor-chip{
+  width:32px;height:32px;
+  border-radius:8px;
+  background:rgba(255,255,255,.04);
   border:1px solid var(--border);
-  color:var(--ink-muted);
   display:grid;
   place-items:center;
+  color:var(--accent);
 }
-.lectura-ico svg{width:18px;height:18px}
+.sensor-chip svg{width:16px;height:16px}
 .lectura .valor{
-  font:700 38px/1.1 var(--mono);
+  font:800 38px/1.1 var(--mono);
   letter-spacing:-.03em;
-  margin-top:12px;
-  color:var(--ink);
+  margin:14px 0 10px;
+  color:#fff;
 }
-.lectura .valor small{font-size:19px;font-weight:600;margin-left:3px;color:var(--ink-soft)}
+.lectura .valor small{font-size:18px;font-weight:600;color:var(--text-dim);margin-left:3px}
 .lectura .detalle{
-  font-size:13.5px;
-  color:var(--ink-soft);
-  margin-top:8px;
-  padding-top:8px;
-  border-top:1px dashed var(--border);
+  font:500 12.5px/1.3 var(--sans);
+  color:var(--text-mute);
+  display:flex;
+  align-items:center;
+  gap:6px;
 }
-.lectura.mal{border-color:#FCA5A5;background:linear-gradient(180deg,#FFFFFF 0%,#FEF2F2 100%)}
-.lectura.mal .valor{color:var(--danger)}
-.lectura.mal .lectura-ico{background:#FEE2E2;border-color:#FECACA;color:var(--danger)}
-.lectura.bien{border-color:#A7F3D0}
-.lectura.bien .valor{color:var(--ok)}
-.lectura.bien .lectura-ico{background:#D1FAE5;border-color:#A7F3D0;color:var(--ok)}
 
-@media (max-width:920px){.plancha{grid-template-columns:1fr 1fr}}
-@media (max-width:520px){.plancha{grid-template-columns:1fr}}
+.lectura.mal{
+  background:linear-gradient(180deg,rgba(239,68,68,.15) 0%,var(--panel) 100%);
+  border-color:rgba(239,68,68,.55);
+}
+.lectura.mal::after{background:linear-gradient(90deg,transparent,var(--danger),transparent)}
+.lectura.mal .valor{color:#FCA5A5}
+.lectura.mal .sensor-chip{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#FCA5A5}
 
-/* ===== secciones ===== */
-section{margin-top:38px}
-.sec-head{margin-bottom:16px}
+.lectura.bien{border-color:rgba(16,185,129,.35)}
+.lectura.bien::after{background:linear-gradient(90deg,transparent,var(--ok),transparent)}
+.lectura.bien .valor{color:#6EE7B7}
+.lectura.bien .sensor-chip{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.35);color:#6EE7B7}
+
+@media (max-width:960px){.plancha{grid-template-columns:1fr 1fr}}
+@media (max-width:540px){.plancha{grid-template-columns:1fr}}
+
+/* ===== secciones & paneles ===== */
+section{margin-top:34px}
+.sec-title{margin-bottom:14px}
 h2{
-  font:800 22px/1.2 var(--sans);
-  margin:0 0 4px;
+  font:700 21px/1.2 var(--display);
   letter-spacing:-.02em;
-  color:var(--ink);
+  margin:0 0 4px;
+  color:#fff;
 }
-.bajada{margin:0;color:var(--ink-soft);font-size:14.5px;max-width:64ch}
-.dos{display:grid;grid-template-columns:1.55fr 1fr;gap:22px}
+.bajada{margin:0;color:var(--text-dim);font-size:14px}
+.dos{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
 .dos>*{min-width:0}
-@media (max-width:920px){.dos{grid-template-columns:1fr}}
+@media (max-width:960px){.dos{grid-template-columns:1fr}}
 
 .panel{
-  background:var(--surface);
+  background:var(--panel);
   border:1px solid var(--border);
-  border-radius:var(--radius-lg);
+  border-radius:18px;
   padding:22px;
-  box-shadow:var(--shadow-md);
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.45);
 }
-.grafico{height:285px}
-.camara{
-  border-radius:var(--radius-md);
+.grafico{height:290px}
+
+/* ===== visor CCTV ===== */
+.cctv-frame{
+  position:relative;
+  border-radius:12px;
   overflow:hidden;
-  background:#0F172A;
+  border:1px solid var(--border-hi);
+  background:#030712;
+}
+.cctv-hud{
+  position:absolute;
+  top:10px;left:12px;right:12px;
+  z-index:5;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  pointer-events:none;
+}
+.rec-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(0,0,0,.68);
+  backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.15);
+  color:#fff;
+  font:700 11px/1 var(--mono);
+  padding:5px 10px;
+  border-radius:6px;
+}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:#EF4444;animation:blink 1s infinite}
+.camara{
   aspect-ratio:4/3;
   display:grid;
   place-items:center;
-  color:#94A3B8;
-  font-size:14.5px;
-  border:1px solid var(--border);
+  color:var(--text-mute);
+  font:500 13px var(--mono);
 }
 .camara img{width:100%;height:100%;object-fit:cover}
 .pie{
+  font:500 12.5px/1.4 var(--mono);
+  color:var(--text-dim);
+  margin-top:12px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  font:500 13px/1.4 var(--mono);
-  color:var(--ink-soft);
-  margin-top:12px;
 }
 
-/* ===== riel de comandas (avisos de la ia) ===== */
+/* ===== botones ===== */
+.botones{display:flex;gap:10px;flex-wrap:wrap}
+.boton{
+  border:1px solid var(--border-hi);
+  background:var(--panel-2);
+  color:var(--text);
+  border-radius:10px;
+  padding:10px 16px;
+  cursor:pointer;
+  font:600 13.5px/1 var(--sans);
+  transition:all .16s ease;
+}
+.boton:hover{background:#1E293B;border-color:#64748B;transform:translateY(-1px)}
+.boton.lleno{
+  background:linear-gradient(135deg,#2563EB,#1D4ED8);
+  border-color:#3B82F6;
+  color:#fff;
+  box-shadow:0 4px 14px rgba(37,99,235,.35);
+}
+.boton.lleno:hover{filter:brightness(1.1)}
+.boton[aria-pressed="true"]{
+  background:var(--ok-bg);
+  border-color:var(--ok);
+  color:#6EE7B7;
+}
+.boton:disabled{opacity:.45;cursor:default;transform:none}
+
+/* ===== riel de alertas IA ===== */
 .riel-cabecera{
   display:flex;
   align-items:flex-end;
@@ -296,175 +383,154 @@ h2{
   flex-wrap:wrap;
   margin-bottom:16px;
 }
-.botones{display:flex;gap:10px;flex-wrap:wrap}
-.boton{
-  border:1px solid var(--border-strong);
-  background:var(--surface);
-  color:var(--ink);
-  border-radius:999px;
-  padding:9px 18px;
-  cursor:pointer;
-  font:700 14px/1 var(--sans);
-  box-shadow:var(--shadow-sm);
-  transition:all .18s ease;
-}
-.boton:hover{background:var(--surface-2);border-color:#94A3B8;transform:translateY(-1px)}
-.boton.lleno{background:var(--brand);border-color:var(--brand);color:#fff}
-.boton.lleno:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
-.boton[aria-pressed="true"]{background:#0F172A;border-color:#0F172A;color:#fff}
-.boton:disabled{opacity:.5;cursor:default;transform:none}
-
 .riel{
-  position:relative;
-  padding-top:16px;
-  background:rgba(226,232,240,.45);
+  background:var(--panel);
   border:1px solid var(--border);
-  border-radius:var(--radius-lg);
-  padding:18px 16px 6px;
-}
-.riel::before{
-  content:"";
-  position:absolute;
-  left:16px;right:16px;top:12px;
-  height:8px;
-  border-radius:999px;
-  background:linear-gradient(180deg,#CBD5E1,#94A3B8);
+  border-radius:18px;
+  padding:18px;
 }
 .comandas{
   display:flex;
   gap:16px;
   overflow-x:auto;
-  padding:8px 2px 16px;
+  padding-bottom:8px;
   scroll-snap-type:x proximity;
 }
-.comandas::-webkit-scrollbar{height:8px}
-.comandas::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:999px}
+.comandas::-webkit-scrollbar{height:7px}
+.comandas::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:999px}
+.comandas::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
+
 .comanda{
-  flex:0 0 275px;
+  flex:0 0 290px;
   scroll-snap-align:start;
-  background:#FFFDF7;
-  border:1px solid #E2E8F0;
-  border-top:0;
-  border-radius:4px 4px 0 0;
-  padding:18px 16px 20px;
+  background:var(--panel-2);
+  border:1px solid var(--border-hi);
+  border-radius:14px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
   position:relative;
-  box-shadow:0 6px 16px rgba(15,23,42,.06);
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),92% 100%,84% calc(100% - 8px),76% 100%,68% calc(100% - 8px),60% 100%,52% calc(100% - 8px),44% 100%,36% calc(100% - 8px),28% 100%,20% calc(100% - 8px),12% 100%,4% calc(100% - 8px),0 100%);
 }
-.comanda::before{
-  content:"";
-  position:absolute;
-  left:50%;top:-6px;
-  width:36px;height:11px;
-  margin-left:-18px;
-  border-radius:4px;
-  background:#64748B;
-}
+.comanda.gas,.comanda.calor{border-top:3px solid var(--danger)}
+.comanda.movimiento{border-top:3px solid var(--accent)}
+.comanda.otro{border-top:3px solid var(--warn)}
+
 .comanda .hora{
-  font:700 12.5px/1 var(--mono);
+  font:600 12px/1 var(--mono);
   display:flex;
   justify-content:space-between;
   align-items:center;
-  color:var(--ink-soft);
+  color:var(--text-dim);
 }
-.comanda .tipo{font:800 18px/1.2 var(--sans);margin:10px 0 6px;color:var(--ink)}
-.comanda.gas .tipo,.comanda.calor .tipo{color:var(--danger)}
-.comanda.movimiento .tipo{color:var(--brand)}
-.comanda p{margin:0;font-size:14.5px;color:#334155;line-height:1.45}
-.comanda img{margin-top:12px;border-radius:8px;aspect-ratio:4/3;object-fit:cover;width:100%;border:1px solid var(--border)}
+.comanda .tipo{
+  font:700 17px/1.2 var(--display);
+  margin:10px 0 6px;
+  color:#fff;
+}
+.comanda.gas .tipo,.comanda.calor .tipo{color:#FCA5A5}
+.comanda.movimiento .tipo{color:#7DD3FC}
+.comanda p{margin:0;font-size:14px;color:#CBD5E1;line-height:1.5}
+.comanda img{
+  margin-top:12px;
+  border-radius:9px;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  width:100%;
+  border:1px solid var(--border);
+}
 .comanda .marca-ia{
-  font:600 11px/1 var(--sans);
-  background:#F1F5F9;
+  font:600 10.5px/1 var(--mono);
+  background:rgba(56,189,248,.12);
+  color:#7DD3FC;
+  border:1px solid rgba(56,189,248,.25);
   padding:4px 8px;
-  border-radius:999px;
-  color:var(--ink-muted);
+  border-radius:6px;
 }
-.vacio{padding:26px 8px;color:var(--ink-soft);font-size:14.5px}
+.vacio{padding:24px 6px;color:var(--text-mute);font-size:14px}
 @media (prefers-reduced-motion:no-preference){
-  .comanda.nueva{animation:colgar .55s cubic-bezier(.2,.9,.3,1.2)}
-  @keyframes colgar{from{transform:translateY(-20px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+  .comanda.nueva{animation:slideIn .45s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes slideIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
 }
 
-/* ===== asistente ===== */
+/* ===== chat IA ===== */
 .chat{
   height:330px;
   overflow-y:auto;
   display:flex;
   flex-direction:column;
   gap:10px;
-  padding:8px 6px 12px;
-  background:var(--surface-2);
+  padding:12px;
+  background:#090E1A;
   border:1px solid var(--border);
-  border-radius:var(--radius-md);
+  border-radius:12px;
 }
-.msg{max-width:84%;padding:11px 15px;border-radius:16px;font-size:14.5px;line-height:1.5}
+.msg{max-width:85%;padding:11px 15px;border-radius:14px;font-size:14px;line-height:1.5}
 .msg.yo{
   align-self:flex-end;
-  background:var(--brand);
+  background:linear-gradient(135deg,#2563EB,#1D4ED8);
   color:#fff;
   border-bottom-right-radius:4px;
-  box-shadow:0 2px 8px rgba(37,99,235,.22);
 }
 .msg.ia{
   align-self:flex-start;
-  background:var(--surface);
-  border:1px solid var(--border);
-  color:var(--ink);
+  background:var(--panel-2);
+  border:1px solid var(--border-hi);
+  color:#E2E8F0;
   border-bottom-left-radius:4px;
 }
 .preguntar{display:flex;gap:8px;margin-top:12px}
 .preguntar input{
-  flex:1;
-  min-width:0;
-  border:1px solid var(--border-strong);
-  border-radius:999px;
-  padding:10px 16px;
-  background:#fff;
-  font-size:14.5px;
+  flex:1;min-width:0;
+  border:1px solid var(--border-hi);
+  border-radius:10px;
+  padding:10px 14px;
+  background:#090E1A;
+  color:#fff;
+  font-size:14px;
 }
-.preguntar input:focus{border-color:var(--brand);outline:none}
+.preguntar input::placeholder{color:var(--text-mute)}
 .mic{
-  width:44px;height:44px;
-  border-radius:50%;
-  border:1px solid var(--border-strong);
-  background:var(--surface);
+  width:42px;height:42px;
+  border-radius:10px;
+  border:1px solid var(--border-hi);
+  background:var(--panel-2);
+  color:var(--text);
   cursor:pointer;
   display:grid;
   place-items:center;
   flex:none;
-  transition:all .18s ease;
 }
-.mic:hover{background:var(--surface-2)}
-.mic svg{width:19px;height:19px}
-.mic.escuchando{background:var(--danger);border-color:var(--danger);color:#fff;animation:pulso 1.5s infinite}
+.mic:hover{border-color:var(--accent);color:var(--accent)}
+.mic svg{width:18px;height:18px}
+.mic.escuchando{background:var(--danger);border-color:var(--danger);color:#fff;animation:blink 1s infinite}
 
 .sugerencias{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sugerencias button{
   border:1px solid var(--border);
-  background:var(--surface-2);
-  color:var(--ink-muted);
+  background:rgba(255,255,255,.03);
+  color:var(--text-dim);
   border-radius:999px;
-  padding:6px 13px;
-  font:600 13px/1.2 var(--sans);
+  padding:6px 12px;
+  font:500 12.5px/1 var(--sans);
   cursor:pointer;
-  transition:all .15s ease;
+  transition:all .15s;
 }
-.sugerencias button:hover{background:var(--brand-soft);border-color:#BFDBFE;color:var(--brand)}
+.sugerencias button:hover{border-color:var(--accent);color:#fff;background:rgba(56,189,248,.1)}
 
+/* ===== reportes y ajustes ===== */
 .reporte{
   white-space:pre-wrap;
-  font-size:14.5px;
+  font-size:14px;
   line-height:1.6;
-  min-height:126px;
+  min-height:124px;
   margin-top:14px;
   padding:14px 16px;
-  background:var(--surface-2);
+  background:#090E1A;
   border:1px solid var(--border);
-  border-radius:var(--radius-md);
-  color:var(--ink);
+  border-radius:12px;
+  color:#CBD5E1;
 }
-
-/* ===== ajustes ===== */
 .ajuste{
   display:flex;
   align-items:center;
@@ -475,156 +541,175 @@ h2{
 }
 .ajuste:first-of-type{border-top:0;padding-top:2px}
 .ajuste:last-of-type{padding-bottom:2px}
-.ajuste label{font:700 14.5px/1.3 var(--sans);color:var(--ink)}
-.ajuste small{display:block;font:400 13px/1.4 var(--sans);color:var(--ink-soft);margin-top:2px}
+.ajuste label{font:600 14.5px/1.3 var(--sans);color:#fff}
+.ajuste small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--text-dim);margin-top:3px}
 .ajuste input[type=number]{
-  width:78px;
-  border:1px solid var(--border-strong);
-  border-radius:10px;
-  padding:7px 10px;
-  background:#fff;
-  font:700 15px/1 var(--mono);
+  width:76px;
+  border:1px solid var(--border-hi);
+  border-radius:8px;
+  padding:7px 8px;
+  background:#090E1A;
+  color:#fff;
+  font:700 14.5px/1 var(--mono);
   text-align:center;
 }
 .interruptor{
-  width:52px;height:28px;
+  width:50px;height:28px;
   border-radius:999px;
-  border:0;
-  background:#CBD5E1;
+  border:1px solid var(--border-hi);
+  background:#1E293B;
   position:relative;
   cursor:pointer;
   flex:none;
-  transition:background .2s ease;
+  transition:all .2s;
 }
 .interruptor::after{
   content:"";
   position:absolute;
   top:3px;left:3px;
-  width:22px;height:22px;
+  width:20px;height:20px;
   border-radius:50%;
-  background:#fff;
-  box-shadow:0 1px 3px rgba(0,0,0,.2);
-  transition:transform .2s ease;
+  background:#94A3B8;
+  transition:transform .2s, background .2s;
 }
-.interruptor[aria-checked="true"]{background:var(--ok)}
-.interruptor[aria-checked="true"]::after{transform:translateX(24px)}
+.interruptor[aria-checked="true"]{background:var(--ok-bg);border-color:var(--ok)}
+.interruptor[aria-checked="true"]::after{transform:translateX(22px);background:var(--ok);box-shadow:0 0 10px var(--ok)}
 
 .config-falta{
-  background:#FEF3C7;
-  border:1px solid #F59E0B;
-  color:#92400E;
-  border-radius:14px;
+  background:rgba(245,158,11,.15);
+  border:1px solid var(--warn);
+  color:#FDE68A;
+  border-radius:12px;
   padding:14px 18px;
-  margin-bottom:18px;
+  margin-bottom:20px;
   display:none;
 }
 footer{
-  margin:52px 0 32px;
+  margin:48px 0 28px;
   padding-top:20px;
   border-top:1px solid var(--border);
-  color:var(--ink-soft);
-  font-size:13.5px;
+  color:var(--text-mute);
+  font:500 12.5px var(--mono);
   display:flex;
   justify-content:space-between;
   flex-wrap:wrap;
-  gap:8px;
+  gap:10px;
 }
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<div class="nav-bar">
   <div class="envoltura">
     <header class="cabecera">
       <div class="marca">
-        <div class="marca-icono" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="marca-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
-        <span>Cocina segura<small>Monitoreo IoT &amp; IA</small></span>
+        <div>
+          Cocina Segura
+          <span class="marca-sub">Telemetry &amp; AI Guard</span>
+        </div>
       </div>
+
+      <nav class="nav-links" aria-label="Navegación rápida">
+        <a href="#sec-estado">Telemetría</a>
+        <a href="#sec-camara">Cámara y Gráfica</a>
+        <a href="#sec-avisos">Alertas IA</a>
+        <a href="#sec-ia">Asistente</a>
+      </nav>
+
       <div class="conexion" id="conexion"><span class="punto"></span><span id="conexionTexto">Conectando…</span></div>
     </header>
   </div>
 </div>
 
-<div class="envoltura main-wrap">
+<div class="envoltura dashboard">
 
   <div class="config-falta" id="configFalta">
     Falta configurar la página: abre <b>index.html</b> y pega la URL y la clave pública de tu proyecto de Supabase.
   </div>
 
-  <div class="estado" id="estado" data-nivel="sin" aria-live="polite">
-    <svg class="quemadores" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="34"/></g></svg>
-    <div class="estado-badge">Estado del sistema en vivo</div>
-    <h1 id="estadoTitulo">Esperando datos del equipo</h1>
-    <p id="estadoDetalle">En cuanto la ESP32-CAM envíe su primera lectura, verás aquí cómo está la cocina.</p>
+  <div id="sec-estado" class="estado" data-nivel="sin" aria-live="polite">
+    <div class="estado-info">
+      <div class="estado-tag">● MONITOREO EN TIEMPO REAL</div>
+      <h1 id="estadoTitulo">Esperando datos del equipo</h1>
+      <p id="estadoDetalle">En cuanto la ESP32-CAM envíe su primera lectura, verás aquí cómo está la cocina.</p>
+    </div>
+    <svg class="quemadores" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#38BDF8" stroke-width="5"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="34"/></g></svg>
   </div>
 
   <div class="plancha">
     <div class="lectura" id="lTemp">
-      <div class="lectura-top">
+      <div class="lectura-head">
         <div class="nombre">Temperatura</div>
-        <div class="lectura-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div>
+        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div>
       </div>
       <div class="valor" id="vTemp">--</div>
       <div class="detalle" id="dTemp">Límite: --</div>
     </div>
 
     <div class="lectura" id="lHum">
-      <div class="lectura-top">
+      <div class="lectura-head">
         <div class="nombre">Humedad</div>
-        <div class="lectura-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
       </div>
       <div class="valor" id="vHum">--</div>
       <div class="detalle">Ambiente de la cocina</div>
     </div>
 
     <div class="lectura" id="lGas">
-      <div class="lectura-top">
+      <div class="lectura-head">
         <div class="nombre">Gas o humo</div>
-        <div class="lectura-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
+        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
       </div>
       <div class="valor" id="vGas">--</div>
       <div class="detalle" id="dGas">Sensor MQ-2</div>
     </div>
 
     <div class="lectura" id="lMov">
-      <div class="lectura-top">
+      <div class="lectura-head">
         <div class="nombre">Movimiento</div>
-        <div class="lectura-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
       </div>
       <div class="valor" id="vMov">--</div>
-      <div class="detalle" id="dMov">Sensor PIR</div>
+      <div class="detalle" id="dMov">Sensor PIR + Cámara</div>
     </div>
   </div>
 
-  <section>
+  <section id="sec-camara">
     <div class="dos">
       <div>
-        <div class="sec-head">
-          <h2>La última hora</h2>
+        <div class="sec-title">
+          <h2>Historial Térmico (Última hora)</h2>
           <p class="bajada">Temperatura y humedad registradas cada 10 segundos.</p>
         </div>
         <div class="panel"><div class="grafico"><canvas id="grafico" aria-label="Gráfico de temperatura y humedad"></canvas></div></div>
       </div>
       <div>
-        <div class="sec-head">
-          <h2>Cámara en vivo</h2>
-          <p class="bajada">Se actualiza automáticamente cada 3 segundos.</p>
+        <div class="sec-title">
+          <h2>Cámara de Vigilancia</h2>
+          <p class="bajada">Transmisión actualizada cada 3 segundos.</p>
         </div>
         <div class="panel">
-          <div class="camara" id="camara">Aún no hay foto</div>
+          <div class="cctv-frame">
+            <div class="cctv-hud">
+              <span class="rec-pill"><span class="rec-dot"></span> CAM-01 LIVE</span>
+              <span class="rec-pill">ESP32-CAM</span>
+            </div>
+            <div class="camara" id="camara">Aún no hay foto</div>
+          </div>
           <div class="pie" id="camaraPie"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="sec-avisos">
     <div class="riel-cabecera">
       <div>
-        <h2>Avisos de la IA</h2>
-        <p class="bajada">Cada vez que un sensor detecta algo, la IA mira la foto y escribe qué pasa y qué hacer.</p>
+        <h2>Bitácora de Alertas IA</h2>
+        <p class="bajada">Cada vez que un sensor detecta algo, Gemini analiza la captura y emite recomendaciones.</p>
       </div>
       <div class="botones">
         <button class="boton lleno" id="btnAvisos" aria-pressed="false">Activar avisos y voz</button>
@@ -634,12 +719,12 @@ footer{
     <div class="riel"><div class="comandas" id="comandas"><div class="vacio">Sin avisos por ahora. Cuando pase algo, aparecerá aquí.</div></div></div>
   </section>
 
-  <section>
+  <section id="sec-ia">
     <div class="dos">
       <div>
-        <div class="sec-head">
-          <h2>Pregúntale a la cocina</h2>
-          <p class="bajada">Escribe o habla. La IA responde con los datos reales de los sensores.</p>
+        <div class="sec-title">
+          <h2>Asistente Virtual de Cocina</h2>
+          <p class="bajada">Escribe o dicta por voz. Responde con los datos reales de los sensores.</p>
         </div>
         <div class="panel">
           <div class="chat" id="chat" aria-live="polite"></div>
@@ -658,9 +743,9 @@ footer{
         </div>
       </div>
       <div>
-        <div class="sec-head">
-          <h2>Reporte y ajustes</h2>
-          <p class="bajada">Un resumen escrito por la IA y la configuración del equipo.</p>
+        <div class="sec-title">
+          <h2>Reportes y Control Remoto</h2>
+          <p class="bajada">Generación de auditoría IA y configuración de sensores en vivo.</p>
         </div>
         <div class="panel">
           <div class="botones">
@@ -680,7 +765,7 @@ footer{
           </div>
           <div class="ajuste">
             <label for="limite">Límite de temperatura<small>Por encima de este valor se crea un aviso.</small></label>
-            <span style="white-space:nowrap"><input type="number" id="limite" min="20" max="80" step="1"> °C</span>
+            <span style="white-space:nowrap;font:600 14px var(--mono)"><input type="number" id="limite" min="20" max="80" step="1"> °C</span>
           </div>
         </div>
       </div>
@@ -688,8 +773,8 @@ footer{
   </section>
 
   <footer>
-    <span>Sistema de seguridad IoT para cocinas</span>
-    <span>ESP32-CAM · Supabase · Gemini AI</span>
+    <span>COCINA SEGURA // SISTEMA EMBebido IOT</span>
+    <span>ESP32-CAM · SUPABASE · GEMINI AI</span>
   </footer>
 </div>
 
@@ -766,10 +851,10 @@ function pintarEstado() {
   const seg = Math.round((Date.now() - new Date(ultima.creado_en).getTime()) / 1000);
   if (enLinea()) {
     c.className = 'conexion viva';
-    ct.textContent = seg <= 2 ? 'Equipo conectado, al día' : `Equipo conectado, hace ${seg} s`;
+    ct.textContent = seg <= 2 ? 'ONLINE · AL DÍA' : `ONLINE · HACE ${seg}s`;
   } else {
     c.className = 'conexion caida';
-    ct.textContent = 'Sin señal del equipo';
+    ct.textContent = 'OFFLINE · SIN SEÑAL';
   }
 
   const temp = ultima.temperatura;
@@ -819,17 +904,17 @@ function crearGrafico() {
   grafico = new Chart($('grafico'), {
     type: 'line',
     data: { labels: [], datasets: [
-      { label: 'Temperatura (°C)', data: [], borderColor: '#DC2626', backgroundColor: 'rgba(220,38,38,.08)', fill: true, yAxisID: 'y', tension: .35, pointRadius: 0, borderWidth: 2.5 },
-      { label: 'Humedad (%)', data: [], borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,.06)', fill: true, yAxisID: 'y1', tension: .35, pointRadius: 0, borderWidth: 2.5 }
+      { label: 'Temperatura (°C)', data: [], borderColor: '#F87171', backgroundColor: 'rgba(248,113,113,.12)', fill: true, yAxisID: 'y', tension: .35, pointRadius: 0, borderWidth: 2.5 },
+      { label: 'Humedad (%)', data: [], borderColor: '#38BDF8', backgroundColor: 'rgba(56,189,248,.10)', fill: true, yAxisID: 'y1', tension: .35, pointRadius: 0, borderWidth: 2.5 }
     ]},
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { labels: { font: { family: 'Plus Jakarta Sans', size: 13, weight: '600' }, boxWidth: 12, usePointStyle: true } } },
+      plugins: { legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 12.5, weight: '600' }, boxWidth: 12, usePointStyle: true } } },
       scales: {
-        x: { ticks: { maxTicksLimit: 7, font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } },
-        y: { position: 'left', ticks: { font: { family: 'JetBrains Mono', size: 11 } }, grid: { color: '#F1F5F9' } },
-        y1: { position: 'right', min: 0, max: 100, ticks: { font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } }
+        x: { ticks: { color: '#64748B', maxTicksLimit: 7, font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } },
+        y: { position: 'left', ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }, grid: { color: 'rgba(148,163,184,.1)' } },
+        y1: { position: 'right', min: 0, max: 100, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } }
       }
     }
   });
@@ -852,7 +937,7 @@ function refrescarFoto() {
   img.alt = 'Foto actual de la cocina';
   img.onload = () => {
     $('camara').replaceChildren(img);
-    $('camaraPie').textContent = 'Última foto: ' + horaLarga(new Date());
+    $('camaraPie').textContent = 'Última captura: ' + horaLarga(new Date());
   };
   img.onerror = () => { $('camaraPie').textContent = 'La cámara todavía no ha subido una foto.'; };
   img.src = FOTO + '?t=' + Date.now();
@@ -871,14 +956,16 @@ function comanda(a, nueva) {
   const [clase, nombre] = tipoDe(a.evento);
   const div = document.createElement('article');
   div.className = 'comanda ' + clase + (nueva ? ' nueva' : '');
+  const top = document.createElement('div');
   const hora = document.createElement('div');
   hora.className = 'hora';
   const h1 = document.createElement('span'); h1.textContent = horaCorta(a.creado_en);
-  const h2 = document.createElement('span'); h2.className = 'marca-ia'; h2.textContent = a.con_ia ? 'Escrito por la IA' : 'Aviso automático';
+  const h2 = document.createElement('span'); h2.className = 'marca-ia'; h2.textContent = a.con_ia ? 'GEMINI IA' : 'AUTOMÁTICO';
   hora.append(h1, h2);
   const tipo = document.createElement('div'); tipo.className = 'tipo'; tipo.textContent = nombre;
   const p = document.createElement('p'); p.textContent = a.mensaje;
-  div.append(hora, tipo, p);
+  top.append(hora, tipo, p);
+  div.append(top);
   if (a.foto_url) {
     const img = document.createElement('img');
     img.src = a.foto_url; img.alt = 'Foto del momento del aviso'; img.loading = 'lazy';
