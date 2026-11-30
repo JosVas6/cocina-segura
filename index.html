@@ -3,713 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COCINA SEGURA // Centro de Control IoT</title>
+<title>Cocina segura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
 :root{
-  --bg:#070B14;
-  --bg-grad:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56,189,248,.13), transparent);
-  --panel:#0F172A;
-  --panel-2:#162033;
-  --border:rgba(148,163,184,.14);
-  --border-hi:rgba(148,163,184,.28);
-  --text:#F8FAFC;
-  --text-dim:#94A3B8;
-  --text-mute:#64748B;
-  --accent:#38BDF8;
-  --accent-btn:#2563EB;
-  --ok:#10B981;
-  --ok-bg:rgba(16,185,129,.12);
-  --danger:#EF4444;
-  --danger-bg:rgba(239,68,68,.14);
-  --warn:#F59E0B;
-  --display:"Space Grotesk", sans-serif;
-  --sans:"Inter", sans-serif;
-  --mono:"JetBrains Mono", monospace;
+  --acero:#E7EBEE;
+  --acero-2:#D4DBE0;
+  --linea:#B9C3CA;
+  --pizarra:#1F2A33;
+  --pizarra-2:#55626C;
+  --llama:#2F5DFF;
+  --albahaca:#2E8B57;
+  --tomate:#D93A2B;
+  --comanda:#FFFEF9;
+  --display:"Archivo", "Arial Narrow", sans-serif;
+  --texto:"Atkinson Hyperlegible", Verdana, sans-serif;
 }
-
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--bg);
-  background-image:var(--bg-grad);
-  color:var(--text);
-  font:400 15px/1.6 var(--sans);
-  min-height:100vh;
-}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--acero);color:var(--pizarra);font:400 17px/1.55 var(--texto)}
 img{display:block;max-width:100%}
 button,input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--llama);outline-offset:2px}
+.envoltura{max-width:1180px;margin:0 auto;padding:0 20px}
 
-/* ===== navbar oscura flotante ===== */
-.nav-bar{
-  position:sticky;
-  top:0;
-  z-index:40;
-  background:rgba(7,11,20,.82);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border);
-}
-.envoltura{max-width:1280px;margin:0 auto;padding:0 24px}
-.cabecera{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  height:68px;
-}
-.marca{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font:800 19px/1 var(--display);
-  letter-spacing:-.02em;
-}
-.marca-logo{
-  width:38px;height:38px;
-  border-radius:10px;
-  background:linear-gradient(135deg,#0EA5E9,#2563EB);
-  display:grid;
-  place-items:center;
-  color:#fff;
-  box-shadow:0 0 20px rgba(14,165,233,.35);
-}
-.marca-logo svg{width:20px;height:20px}
-.marca-sub{
-  display:block;
-  font:600 10.5px/1.2 var(--mono);
-  letter-spacing:.12em;
-  color:var(--accent);
-  text-transform:uppercase;
-  margin-top:3px;
+/* ===== cabecera ===== */
+.cabecera{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.marca{font:700 20px/1 var(--display);font-stretch:112%;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.marca svg{width:26px;height:26px}
+.conexion{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pizarra-2);text-align:right}
+.punto{width:10px;height:10px;border-radius:50%;background:var(--linea)}
+.conexion.viva .punto{background:var(--albahaca);box-shadow:0 0 0 4px rgba(46,139,87,.18)}
+.conexion.caida .punto{background:var(--tomate)}
+
+/* ===== estado (lo primero que se ve) ===== */
+.estado{border-radius:22px;padding:34px 34px 30px;background:var(--pizarra);color:#fff;position:relative;overflow:hidden;transition:background .4s}
+.estado[data-nivel="ok"]{background:#1E4D3A}
+.estado[data-nivel="alerta"]{background:var(--tomate)}
+.estado[data-nivel="aviso"]{background:#2B3FA8}
+.estado[data-nivel="sin"]{background:#3A454E}
+.estado h1{margin:0;font:800 clamp(34px,6.4vw,76px)/.98 var(--display);font-stretch:118%;letter-spacing:-.025em;max-width:16ch}
+.estado p{margin:16px 0 0;font-size:19px;max-width:52ch;opacity:.9}
+.quemadores{position:absolute;right:-30px;top:-30px;width:260px;height:260px;opacity:.13;pointer-events:none}
+@media (max-width:640px){.quemadores{display:none}}
+
+/* ===== lecturas: una plancha de acero, no tarjetas ===== */
+.plancha{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;background:var(--comanda);border:1px solid var(--linea);border-radius:16px}
+.lectura{padding:20px 22px;border-left:1px solid var(--acero-2)}
+.lectura:first-child{border-left:0}
+.lectura .nombre{font-size:15px;color:var(--pizarra-2)}
+.lectura .valor{font:700 44px/1.05 var(--display);font-stretch:90%;margin-top:6px;font-variant-numeric:tabular-nums}
+.lectura .valor small{font-size:22px;font-weight:600;margin-left:3px}
+.lectura .detalle{font-size:14px;color:var(--pizarra-2);margin-top:4px}
+.lectura.mal .valor{color:var(--tomate)}
+.lectura.bien .valor{color:var(--albahaca)}
+@media (max-width:820px){
+  .plancha{grid-template-columns:1fr 1fr}
+  .lectura:nth-child(3){border-left:0}
+  .lectura:nth-child(n+3){border-top:1px solid var(--acero-2)}
 }
 
-.nav-links{display:flex;gap:6px}
-.nav-links a{
-  text-decoration:none;
-  color:var(--text-dim);
-  font:600 13px/1 var(--sans);
-  padding:8px 13px;
-  border-radius:8px;
-  transition:all .15s;
-}
-.nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
-@media (max-width:860px){.nav-links{display:none}}
-
-.conexion{
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  font:600 12.5px/1 var(--mono);
-  color:var(--text-dim);
-  background:var(--panel);
-  border:1px solid var(--border-hi);
-  padding:9px 14px;
-  border-radius:999px;
-}
-.punto{width:8px;height:8px;border-radius:50%;background:var(--text-mute)}
-.conexion.viva{border-color:rgba(16,185,129,.4);color:#6EE7B7;background:rgba(16,185,129,.08)}
-.conexion.viva .punto{background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1.8s infinite}
-.conexion.caida{border-color:rgba(239,68,68,.4);color:#FCA5A5;background:rgba(239,68,68,.08)}
-.conexion.caida .punto{background:var(--danger)}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
-
-/* ===== contenedor principal ===== */
-.dashboard{padding:26px 0 40px}
-
-/* ===== banner de estado command center ===== */
-.estado{
-  border-radius:20px;
-  padding:32px 36px;
-  background:linear-gradient(125deg,#111827 0%,#1E293B 100%);
-  border:1px solid var(--border-hi);
-  position:relative;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:24px;
-  box-shadow:0 24px 48px -12px rgba(0,0,0,.55);
-  transition:all .4s ease;
-}
-.estado::before{
-  content:"";
-  position:absolute;
-  left:0;top:0;bottom:0;
-  width:6px;
-  background:var(--text-mute);
-}
-.estado[data-nivel="ok"]{
-  background:linear-gradient(125deg,#062C22 0%,#0F172A 85%);
-  border-color:rgba(16,185,129,.35);
-}
-.estado[data-nivel="ok"]::before{background:var(--ok);box-shadow:0 0 20px var(--ok)}
-
-.estado[data-nivel="alerta"]{
-  background:linear-gradient(125deg,#450A0A 0%,#18080D 90%);
-  border-color:rgba(239,68,68,.65);
-  animation:dangerPulse 2s infinite alternate;
-}
-.estado[data-nivel="alerta"]::before{background:var(--danger);box-shadow:0 0 24px var(--danger)}
-@keyframes dangerPulse{
-  from{box-shadow:0 12px 32px -6px rgba(239,68,68,.3)}
-  to{box-shadow:0 18px 46px -4px rgba(239,68,68,.6)}
-}
-
-.estado[data-nivel="aviso"]{
-  background:linear-gradient(125deg,#172554 0%,#0F172A 85%);
-  border-color:rgba(56,189,248,.45);
-}
-.estado[data-nivel="aviso"]::before{background:var(--accent);box-shadow:0 0 20px var(--accent)}
-
-.estado-info{position:relative;z-index:2}
-.estado-tag{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  font:700 11px/1 var(--mono);
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:var(--text-dim);
-  background:rgba(255,255,255,.06);
-  border:1px solid var(--border);
-  padding:6px 12px;
-  border-radius:6px;
-  margin-bottom:14px;
-}
-.estado h1{
-  margin:0;
-  font:800 clamp(28px,4.5vw,48px)/1.06 var(--display);
-  letter-spacing:-.03em;
-  color:#fff;
-}
-.estado p{
-  margin:10px 0 0;
-  font-size:16px;
-  max-width:62ch;
-  color:#CBD5E1;
-}
-.quemadores{
-  width:190px;height:190px;
-  opacity:.16;
-  flex:none;
-}
-@media (max-width:720px){
-  .estado{padding:24px 22px}
-  .quemadores{display:none}
-}
-
-/* ===== grid de telemetria (4 sensores) ===== */
-.plancha{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
-  margin-top:20px;
-}
-.lectura{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:20px 22px;
-  position:relative;
-  overflow:hidden;
-  transition:transform .2s, border-color .2s;
-}
-.lectura:hover{transform:translateY(-2px);border-color:var(--border-hi)}
-.lectura::after{
-  content:"";
-  position:absolute;
-  top:0;left:20px;right:20px;
-  height:2px;
-  background:linear-gradient(90deg,transparent,rgba(148,163,184,.35),transparent);
-}
-.lectura-head{display:flex;align-items:center;justify-content:space-between}
-.lectura .nombre{
-  font:700 12px/1 var(--mono);
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:var(--text-dim);
-}
-.sensor-chip{
-  width:32px;height:32px;
-  border-radius:8px;
-  background:rgba(255,255,255,.04);
-  border:1px solid var(--border);
-  display:grid;
-  place-items:center;
-  color:var(--accent);
-}
-.sensor-chip svg{width:16px;height:16px}
-.lectura .valor{
-  font:800 38px/1.1 var(--mono);
-  letter-spacing:-.03em;
-  margin:14px 0 10px;
-  color:#fff;
-}
-.lectura .valor small{font-size:18px;font-weight:600;color:var(--text-dim);margin-left:3px}
-.lectura .detalle{
-  font:500 12.5px/1.3 var(--sans);
-  color:var(--text-mute);
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-
-.lectura.mal{
-  background:linear-gradient(180deg,rgba(239,68,68,.15) 0%,var(--panel) 100%);
-  border-color:rgba(239,68,68,.55);
-}
-.lectura.mal::after{background:linear-gradient(90deg,transparent,var(--danger),transparent)}
-.lectura.mal .valor{color:#FCA5A5}
-.lectura.mal .sensor-chip{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#FCA5A5}
-
-.lectura.bien{border-color:rgba(16,185,129,.35)}
-.lectura.bien::after{background:linear-gradient(90deg,transparent,var(--ok),transparent)}
-.lectura.bien .valor{color:#6EE7B7}
-.lectura.bien .sensor-chip{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.35);color:#6EE7B7}
-
-@media (max-width:960px){.plancha{grid-template-columns:1fr 1fr}}
-@media (max-width:540px){.plancha{grid-template-columns:1fr}}
-
-/* ===== secciones & paneles ===== */
-section{margin-top:34px}
-.sec-title{margin-bottom:14px}
-h2{
-  font:700 21px/1.2 var(--display);
-  letter-spacing:-.02em;
-  margin:0 0 4px;
-  color:#fff;
-}
-.bajada{margin:0;color:var(--text-dim);font-size:14px}
-.dos{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+/* ===== secciones ===== */
+section{margin-top:42px}
+h2{font:700 26px/1.15 var(--display);font-stretch:108%;margin:0 0 6px;letter-spacing:-.01em}
+.bajada{margin:0 0 18px;color:var(--pizarra-2);max-width:62ch}
+.dos{display:grid;grid-template-columns:1.6fr 1fr;gap:22px}
 .dos>*{min-width:0}
-@media (max-width:960px){.dos{grid-template-columns:1fr}}
-
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:22px;
-  box-shadow:0 12px 30px -10px rgba(0,0,0,.45);
-}
-.grafico{height:290px}
-
-/* ===== visor CCTV ===== */
-.cctv-frame{
-  position:relative;
-  border-radius:12px;
-  overflow:hidden;
-  border:1px solid var(--border-hi);
-  background:#030712;
-}
-.cctv-hud{
-  position:absolute;
-  top:10px;left:12px;right:12px;
-  z-index:5;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  pointer-events:none;
-}
-.rec-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  background:rgba(0,0,0,.68);
-  backdrop-filter:blur(4px);
-  border:1px solid rgba(255,255,255,.15);
-  color:#fff;
-  font:700 11px/1 var(--mono);
-  padding:5px 10px;
-  border-radius:6px;
-}
-.rec-dot{width:7px;height:7px;border-radius:50%;background:#EF4444;animation:blink 1s infinite}
-.camara{
-  aspect-ratio:4/3;
-  display:grid;
-  place-items:center;
-  color:var(--text-mute);
-  font:500 13px var(--mono);
-}
+@media (max-width:900px){.dos{grid-template-columns:1fr}}
+.panel{background:var(--comanda);border:1px solid var(--linea);border-radius:16px;padding:20px}
+.grafico{height:280px}
+.camara{border-radius:10px;overflow:hidden;background:#C3CBD1;aspect-ratio:4/3;display:grid;place-items:center;color:var(--pizarra-2);font-size:15px}
 .camara img{width:100%;height:100%;object-fit:cover}
-.pie{
-  font:500 12.5px/1.4 var(--mono);
-  color:var(--text-dim);
-  margin-top:12px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
+.pie{font-size:14px;color:var(--pizarra-2);margin-top:10px}
 
-/* ===== botones ===== */
+/* ===== riel de comandas (avisos de la ia) ===== */
+.riel-cabecera{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .botones{display:flex;gap:10px;flex-wrap:wrap}
-.boton{
-  border:1px solid var(--border-hi);
-  background:var(--panel-2);
-  color:var(--text);
-  border-radius:10px;
-  padding:10px 16px;
-  cursor:pointer;
-  font:600 13.5px/1 var(--sans);
-  transition:all .16s ease;
-}
-.boton:hover{background:#1E293B;border-color:#64748B;transform:translateY(-1px)}
-.boton.lleno{
-  background:linear-gradient(135deg,#2563EB,#1D4ED8);
-  border-color:#3B82F6;
-  color:#fff;
-  box-shadow:0 4px 14px rgba(37,99,235,.35);
-}
-.boton.lleno:hover{filter:brightness(1.1)}
-.boton[aria-pressed="true"]{
-  background:var(--ok-bg);
-  border-color:var(--ok);
-  color:#6EE7B7;
-}
-.boton:disabled{opacity:.45;cursor:default;transform:none}
-
-/* ===== riel de alertas IA ===== */
-.riel-cabecera{
-  display:flex;
-  align-items:flex-end;
-  justify-content:space-between;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:16px;
-}
-.riel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:18px;
-}
-.comandas{
-  display:flex;
-  gap:16px;
-  overflow-x:auto;
-  padding-bottom:8px;
-  scroll-snap-type:x proximity;
-}
-.comandas::-webkit-scrollbar{height:7px}
-.comandas::-webkit-scrollbar-track{background:rgba(255,255,255,.03);border-radius:999px}
-.comandas::-webkit-scrollbar-thumb{background:#334155;border-radius:999px}
-
-.comanda{
-  flex:0 0 290px;
-  scroll-snap-align:start;
-  background:var(--panel-2);
-  border:1px solid var(--border-hi);
-  border-radius:14px;
-  padding:16px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  position:relative;
-}
-.comanda.gas,.comanda.calor{border-top:3px solid var(--danger)}
-.comanda.movimiento{border-top:3px solid var(--accent)}
-.comanda.otro{border-top:3px solid var(--warn)}
-
-.comanda .hora{
-  font:600 12px/1 var(--mono);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:var(--text-dim);
-}
-.comanda .tipo{
-  font:700 17px/1.2 var(--display);
-  margin:10px 0 6px;
-  color:#fff;
-}
-.comanda.gas .tipo,.comanda.calor .tipo{color:#FCA5A5}
-.comanda.movimiento .tipo{color:#7DD3FC}
-.comanda p{margin:0;font-size:14px;color:#CBD5E1;line-height:1.5}
-.comanda img{
-  margin-top:12px;
-  border-radius:9px;
-  aspect-ratio:4/3;
-  object-fit:cover;
-  width:100%;
-  border:1px solid var(--border);
-}
-.comanda .marca-ia{
-  font:600 10.5px/1 var(--mono);
-  background:rgba(56,189,248,.12);
-  color:#7DD3FC;
-  border:1px solid rgba(56,189,248,.25);
-  padding:4px 8px;
-  border-radius:6px;
-}
-.vacio{padding:24px 6px;color:var(--text-mute);font-size:14px}
+.boton{border:1px solid var(--pizarra);background:transparent;border-radius:999px;padding:9px 18px;cursor:pointer;font-weight:700}
+.boton:hover{background:var(--acero-2)}
+.boton.lleno{background:var(--llama);border-color:var(--llama);color:#fff}
+.boton.lleno:hover{background:#2149D6}
+.boton[aria-pressed="true"]{background:var(--pizarra);color:#fff}
+.boton:disabled{opacity:.5;cursor:default}
+.riel{margin-top:16px;position:relative;padding-top:14px}
+.riel::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-radius:6px;background:linear-gradient(#F4F6F7,#AAB4BB);box-shadow:inset 0 -1px 0 #8E99A1}
+.comandas{display:flex;gap:16px;overflow-x:auto;padding:0 2px 18px;scroll-snap-type:x proximity}
+.comanda{flex:0 0 250px;scroll-snap-align:start;background:var(--comanda);border:1px solid var(--linea);border-top:0;padding:16px 16px 18px;position:relative;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),92% 100%,84% calc(100% - 8px),76% 100%,68% calc(100% - 8px),60% 100%,52% calc(100% - 8px),44% 100%,36% calc(100% - 8px),28% 100%,20% calc(100% - 8px),12% 100%,4% calc(100% - 8px),0 100%)}
+.comanda::before{content:"";position:absolute;left:50%;top:-6px;width:34px;height:12px;margin-left:-17px;border-radius:3px;background:#8E99A1}
+.comanda .hora{font:700 15px/1 var(--display);font-stretch:85%;display:flex;justify-content:space-between;color:var(--pizarra-2)}
+.comanda .tipo{font:700 19px/1.2 var(--display);font-stretch:105%;margin:10px 0 6px}
+.comanda.gas .tipo,.comanda.calor .tipo{color:var(--tomate)}
+.comanda.movimiento .tipo{color:#2B3FA8}
+.comanda p{margin:0;font-size:15.5px}
+.comanda img{margin-top:12px;border-radius:6px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.comanda .marca-ia{font-size:12.5px;color:var(--pizarra-2)}
+.vacio{padding:28px 4px;color:var(--pizarra-2)}
 @media (prefers-reduced-motion:no-preference){
-  .comanda.nueva{animation:slideIn .45s cubic-bezier(.2,.9,.3,1.2)}
-  @keyframes slideIn{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+  .comanda.nueva{animation:colgar .55s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes colgar{from{transform:translateY(-24px) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 }
 
-/* ===== chat IA ===== */
-.chat{
-  height:330px;
-  overflow-y:auto;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-  padding:12px;
-  background:#090E1A;
-  border:1px solid var(--border);
-  border-radius:12px;
-}
-.msg{max-width:85%;padding:11px 15px;border-radius:14px;font-size:14px;line-height:1.5}
-.msg.yo{
-  align-self:flex-end;
-  background:linear-gradient(135deg,#2563EB,#1D4ED8);
-  color:#fff;
-  border-bottom-right-radius:4px;
-}
-.msg.ia{
-  align-self:flex-start;
-  background:var(--panel-2);
-  border:1px solid var(--border-hi);
-  color:#E2E8F0;
-  border-bottom-left-radius:4px;
-}
-.preguntar{display:flex;gap:8px;margin-top:12px}
-.preguntar input{
-  flex:1;min-width:0;
-  border:1px solid var(--border-hi);
-  border-radius:10px;
-  padding:10px 14px;
-  background:#090E1A;
-  color:#fff;
-  font-size:14px;
-}
-.preguntar input::placeholder{color:var(--text-mute)}
-.mic{
-  width:42px;height:42px;
-  border-radius:10px;
-  border:1px solid var(--border-hi);
-  background:var(--panel-2);
-  color:var(--text);
-  cursor:pointer;
-  display:grid;
-  place-items:center;
-  flex:none;
-}
-.mic:hover{border-color:var(--accent);color:var(--accent)}
-.mic svg{width:18px;height:18px}
-.mic.escuchando{background:var(--danger);border-color:var(--danger);color:#fff;animation:blink 1s infinite}
-
-.sugerencias{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.sugerencias button{
-  border:1px solid var(--border);
-  background:rgba(255,255,255,.03);
-  color:var(--text-dim);
-  border-radius:999px;
-  padding:6px 12px;
-  font:500 12.5px/1 var(--sans);
-  cursor:pointer;
-  transition:all .15s;
-}
-.sugerencias button:hover{border-color:var(--accent);color:#fff;background:rgba(56,189,248,.1)}
-
-/* ===== reportes y ajustes ===== */
-.reporte{
-  white-space:pre-wrap;
-  font-size:14px;
-  line-height:1.6;
-  min-height:124px;
-  margin-top:14px;
-  padding:14px 16px;
-  background:#090E1A;
-  border:1px solid var(--border);
-  border-radius:12px;
-  color:#CBD5E1;
-}
-.ajuste{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:14px;
-  padding:15px 0;
-  border-top:1px solid var(--border);
-}
-.ajuste:first-of-type{border-top:0;padding-top:2px}
-.ajuste:last-of-type{padding-bottom:2px}
-.ajuste label{font:600 14.5px/1.3 var(--sans);color:#fff}
-.ajuste small{display:block;font:400 12.5px/1.4 var(--sans);color:var(--text-dim);margin-top:3px}
-.ajuste input[type=number]{
-  width:76px;
-  border:1px solid var(--border-hi);
-  border-radius:8px;
-  padding:7px 8px;
-  background:#090E1A;
-  color:#fff;
-  font:700 14.5px/1 var(--mono);
-  text-align:center;
-}
-.interruptor{
-  width:50px;height:28px;
-  border-radius:999px;
-  border:1px solid var(--border-hi);
-  background:#1E293B;
-  position:relative;
-  cursor:pointer;
-  flex:none;
-  transition:all .2s;
-}
-.interruptor::after{
-  content:"";
-  position:absolute;
-  top:3px;left:3px;
-  width:20px;height:20px;
-  border-radius:50%;
-  background:#94A3B8;
-  transition:transform .2s, background .2s;
-}
-.interruptor[aria-checked="true"]{background:var(--ok-bg);border-color:var(--ok)}
-.interruptor[aria-checked="true"]::after{transform:translateX(22px);background:var(--ok);box-shadow:0 0 10px var(--ok)}
-
-.config-falta{
-  background:rgba(245,158,11,.15);
-  border:1px solid var(--warn);
-  color:#FDE68A;
-  border-radius:12px;
-  padding:14px 18px;
-  margin-bottom:20px;
-  display:none;
-}
-footer{
-  margin:48px 0 28px;
-  padding-top:20px;
-  border-top:1px solid var(--border);
-  color:var(--text-mute);
-  font:500 12.5px var(--mono);
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
-}
+/* ===== asistente ===== */
+.chat{height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:16px}
+.msg.yo{align-self:flex-end;background:var(--llama);color:#fff;border-bottom-right-radius:4px}
+.msg.ia{align-self:flex-start;background:var(--acero);border-bottom-left-radius:4px}
+.preguntar{display:flex;gap:8px;margin-top:10px}
+.preguntar input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:999px;padding:10px 16px;background:#fff}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--pizarra);background:transparent;cursor:pointer;display:grid;place-items:center}
+.mic svg{width:20px;height:20px}
+.mic.escuchando{background:var(--tomate);border-color:var(--tomate);color:#fff}
+.sugerencias{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sugerencias button{border:1px dashed var(--linea);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.reporte{white-space:pre-wrap;font-size:16px;min-height:120px;margin-top:14px}
+.ajuste{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--acero-2)}
+.ajuste:first-of-type{border-top:0}
+.ajuste label{font-weight:700}
+.ajuste small{display:block;font-weight:400;color:var(--pizarra-2);font-size:14px}
+.ajuste input[type=number]{width:84px;border:1px solid var(--linea);border-radius:10px;padding:8px 10px;background:#fff}
+.interruptor{width:54px;height:30px;border-radius:999px;border:0;background:var(--linea);position:relative;cursor:pointer;flex:none}
+.interruptor::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.interruptor[aria-checked="true"]{background:var(--albahaca)}
+.interruptor[aria-checked="true"]::after{transform:translateX(24px)}
+.config-falta{background:#FFF4D6;border:1px solid #E5C76B;border-radius:14px;padding:14px 18px;margin-bottom:18px;display:none}
+footer{margin:56px 0 30px;color:var(--pizarra-2);font-size:14px}
 </style>
 </head>
 <body>
+<div class="envoltura">
 
-<div class="nav-bar">
-  <div class="envoltura">
-    <header class="cabecera">
-      <div class="marca">
-        <div class="marca-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <div>
-          Cocina Segura
-          <span class="marca-sub">Telemetry &amp; AI Guard</span>
-        </div>
-      </div>
-
-      <nav class="nav-links" aria-label="Navegación rápida">
-        <a href="#sec-estado">Telemetría</a>
-        <a href="#sec-camara">Cámara y Gráfica</a>
-        <a href="#sec-avisos">Alertas IA</a>
-        <a href="#sec-ia">Asistente</a>
-      </nav>
-
-      <div class="conexion" id="conexion"><span class="punto"></span><span id="conexionTexto">Conectando…</span></div>
-    </header>
-  </div>
-</div>
-
-<div class="envoltura dashboard">
+  <header class="cabecera">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="#2F5DFF" stroke-width="2.5"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>
+      Cocina segura
+    </div>
+    <div class="conexion" id="conexion"><span class="punto"></span><span id="conexionTexto">Conectando…</span></div>
+  </header>
 
   <div class="config-falta" id="configFalta">
     Falta configurar la página: abre <b>index.html</b> y pega la URL y la clave pública de tu proyecto de Supabase.
   </div>
 
-  <div id="sec-estado" class="estado" data-nivel="sin" aria-live="polite">
-    <div class="estado-info">
-      <div class="estado-tag">● MONITOREO EN TIEMPO REAL</div>
-      <h1 id="estadoTitulo">Esperando datos del equipo</h1>
-      <p id="estadoDetalle">En cuanto la ESP32-CAM envíe su primera lectura, verás aquí cómo está la cocina.</p>
-    </div>
-    <svg class="quemadores" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#38BDF8" stroke-width="5"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="34"/></g></svg>
+  <div class="estado" id="estado" data-nivel="sin" aria-live="polite">
+    <svg class="quemadores" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6"><circle cx="100" cy="100" r="90"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="34"/></g></svg>
+    <h1 id="estadoTitulo">Esperando datos del equipo</h1>
+    <p id="estadoDetalle">En cuanto la ESP32-CAM envíe su primera lectura, verás aquí cómo está la cocina.</p>
   </div>
 
   <div class="plancha">
-    <div class="lectura" id="lTemp">
-      <div class="lectura-head">
-        <div class="nombre">Temperatura</div>
-        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div>
-      </div>
-      <div class="valor" id="vTemp">--</div>
-      <div class="detalle" id="dTemp">Límite: --</div>
-    </div>
-
-    <div class="lectura" id="lHum">
-      <div class="lectura-head">
-        <div class="nombre">Humedad</div>
-        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
-      </div>
-      <div class="valor" id="vHum">--</div>
-      <div class="detalle">Ambiente de la cocina</div>
-    </div>
-
-    <div class="lectura" id="lGas">
-      <div class="lectura-head">
-        <div class="nombre">Gas o humo</div>
-        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>
-      </div>
-      <div class="valor" id="vGas">--</div>
-      <div class="detalle" id="dGas">Sensor MQ-2</div>
-    </div>
-
-    <div class="lectura" id="lMov">
-      <div class="lectura-head">
-        <div class="nombre">Movimiento</div>
-        <div class="sensor-chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-      </div>
-      <div class="valor" id="vMov">--</div>
-      <div class="detalle" id="dMov">Sensor PIR + Cámara</div>
-    </div>
+    <div class="lectura" id="lTemp"><div class="nombre">Temperatura</div><div class="valor" id="vTemp">--</div><div class="detalle" id="dTemp">Límite: --</div></div>
+    <div class="lectura" id="lHum"><div class="nombre">Humedad</div><div class="valor" id="vHum">--</div><div class="detalle">Ambiente de la cocina</div></div>
+    <div class="lectura" id="lGas"><div class="nombre">Gas o humo</div><div class="valor" id="vGas">--</div><div class="detalle" id="dGas">Sensor MQ-2</div></div>
+    <div class="lectura" id="lMov"><div class="nombre">Movimiento</div><div class="valor" id="vMov">--</div><div class="detalle" id="dMov">Sensor PIR</div></div>
   </div>
 
-  <section id="sec-camara">
+  <section>
     <div class="dos">
       <div>
-        <div class="sec-title">
-          <h2>Historial Térmico (Última hora)</h2>
-          <p class="bajada">Temperatura y humedad registradas cada 10 segundos.</p>
-        </div>
+        <h2>La última hora</h2>
+        <p class="bajada">Temperatura y humedad registradas cada 10 segundos.</p>
         <div class="panel"><div class="grafico"><canvas id="grafico" aria-label="Gráfico de temperatura y humedad"></canvas></div></div>
       </div>
       <div>
-        <div class="sec-title">
-          <h2>Cámara de Vigilancia</h2>
-          <p class="bajada">Transmisión actualizada cada 3 segundos.</p>
-        </div>
+        <h2>Cámara</h2>
+        <p class="bajada">Se actualiza cada 3 segundos.</p>
         <div class="panel">
-          <div class="cctv-frame">
-            <div class="cctv-hud">
-              <span class="rec-pill"><span class="rec-dot"></span> CAM-01 LIVE</span>
-              <span class="rec-pill">ESP32-CAM</span>
-            </div>
-            <div class="camara" id="camara">Aún no hay foto</div>
-          </div>
+          <div class="camara" id="camara">Aún no hay foto</div>
           <div class="pie" id="camaraPie"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="sec-avisos">
+  <section>
     <div class="riel-cabecera">
       <div>
-        <h2>Bitácora de Alertas IA</h2>
-        <p class="bajada">Cada vez que un sensor detecta algo, Gemini analiza la captura y emite recomendaciones.</p>
+        <h2>Avisos de la IA</h2>
+        <p class="bajada">Cada vez que un sensor detecta algo, la IA mira la foto y escribe qué pasa y qué hacer.</p>
       </div>
       <div class="botones">
         <button class="boton lleno" id="btnAvisos" aria-pressed="false">Activar avisos y voz</button>
@@ -719,13 +194,11 @@ footer{
     <div class="riel"><div class="comandas" id="comandas"><div class="vacio">Sin avisos por ahora. Cuando pase algo, aparecerá aquí.</div></div></div>
   </section>
 
-  <section id="sec-ia">
+  <section>
     <div class="dos">
       <div>
-        <div class="sec-title">
-          <h2>Asistente Virtual de Cocina</h2>
-          <p class="bajada">Escribe o dicta por voz. Responde con los datos reales de los sensores.</p>
-        </div>
+        <h2>Pregúntale a la cocina</h2>
+        <p class="bajada">Escribe o habla. La IA responde con los datos reales de los sensores.</p>
         <div class="panel">
           <div class="chat" id="chat" aria-live="polite"></div>
           <div class="sugerencias" id="sugerencias">
@@ -734,7 +207,7 @@ footer{
             <button>¿Cómo estuvo la temperatura?</button>
           </div>
           <form class="preguntar" id="formChat">
-            <input id="pregunta" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Pregunta para la IA">
+            <input id="pregunta" placeholder="Escribe tu pregunta" autocomplete="off" aria-label="Pregunta para la IA">
             <button type="button" class="mic" id="mic" aria-label="Preguntar con la voz">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
             </button>
@@ -743,10 +216,8 @@ footer{
         </div>
       </div>
       <div>
-        <div class="sec-title">
-          <h2>Reportes y Control Remoto</h2>
-          <p class="bajada">Generación de auditoría IA y configuración de sensores en vivo.</p>
-        </div>
+        <h2>Reporte y ajustes</h2>
+        <p class="bajada">Un resumen escrito por la IA y la configuración del equipo.</p>
         <div class="panel">
           <div class="botones">
             <button class="boton" data-horas="1">Reporte de la última hora</button>
@@ -765,17 +236,14 @@ footer{
           </div>
           <div class="ajuste">
             <label for="limite">Límite de temperatura<small>Por encima de este valor se crea un aviso.</small></label>
-            <span style="white-space:nowrap;font:600 14px var(--mono)"><input type="number" id="limite" min="20" max="80" step="1"> °C</span>
+            <span style="white-space:nowrap"><input type="number" id="limite" min="20" max="80" step="1"> °C</span>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <footer>
-    <span>COCINA SEGURA // SISTEMA EMBebido IOT</span>
-    <span>ESP32-CAM · SUPABASE · GEMINI AI</span>
-  </footer>
+  <footer>Sistema de seguridad para la cocina de restaurantes, hecho con ESP32-CAM, Supabase y Gemini.</footer>
 </div>
 
 <script>
@@ -851,10 +319,10 @@ function pintarEstado() {
   const seg = Math.round((Date.now() - new Date(ultima.creado_en).getTime()) / 1000);
   if (enLinea()) {
     c.className = 'conexion viva';
-    ct.textContent = seg <= 2 ? 'ONLINE · AL DÍA' : `ONLINE · HACE ${seg}s`;
+    ct.textContent = seg <= 2 ? 'Equipo conectado, al día' : `Equipo conectado, hace ${seg} s`;
   } else {
     c.className = 'conexion caida';
-    ct.textContent = 'OFFLINE · SIN SEÑAL';
+    ct.textContent = 'Sin señal del equipo';
   }
 
   const temp = ultima.temperatura;
@@ -904,17 +372,17 @@ function crearGrafico() {
   grafico = new Chart($('grafico'), {
     type: 'line',
     data: { labels: [], datasets: [
-      { label: 'Temperatura (°C)', data: [], borderColor: '#F87171', backgroundColor: 'rgba(248,113,113,.12)', fill: true, yAxisID: 'y', tension: .35, pointRadius: 0, borderWidth: 2.5 },
-      { label: 'Humedad (%)', data: [], borderColor: '#38BDF8', backgroundColor: 'rgba(56,189,248,.10)', fill: true, yAxisID: 'y1', tension: .35, pointRadius: 0, borderWidth: 2.5 }
+      { label: 'Temperatura (°C)', data: [], borderColor: '#D93A2B', backgroundColor: '#D93A2B', yAxisID: 'y', tension: .35, pointRadius: 0, borderWidth: 2.5 },
+      { label: 'Humedad (%)', data: [], borderColor: '#2F5DFF', backgroundColor: '#2F5DFF', yAxisID: 'y1', tension: .35, pointRadius: 0, borderWidth: 2.5 }
     ]},
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { labels: { color: '#CBD5E1', font: { family: 'Inter', size: 12.5, weight: '600' }, boxWidth: 12, usePointStyle: true } } },
+      plugins: { legend: { labels: { font: { family: 'Atkinson Hyperlegible', size: 14 }, boxWidth: 14 } } },
       scales: {
-        x: { ticks: { color: '#64748B', maxTicksLimit: 7, font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } },
-        y: { position: 'left', ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }, grid: { color: 'rgba(148,163,184,.1)' } },
-        y1: { position: 'right', min: 0, max: 100, ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 11 } }, grid: { display: false } }
+        x: { ticks: { maxTicksLimit: 7, font: { family: 'Atkinson Hyperlegible' } }, grid: { display: false } },
+        y: { position: 'left', ticks: { font: { family: 'Atkinson Hyperlegible' } }, grid: { color: '#E1E6E9' } },
+        y1: { position: 'right', min: 0, max: 100, ticks: { font: { family: 'Atkinson Hyperlegible' } }, grid: { display: false } }
       }
     }
   });
@@ -937,7 +405,7 @@ function refrescarFoto() {
   img.alt = 'Foto actual de la cocina';
   img.onload = () => {
     $('camara').replaceChildren(img);
-    $('camaraPie').textContent = 'Última captura: ' + horaLarga(new Date());
+    $('camaraPie').textContent = 'Última foto: ' + horaLarga(new Date());
   };
   img.onerror = () => { $('camaraPie').textContent = 'La cámara todavía no ha subido una foto.'; };
   img.src = FOTO + '?t=' + Date.now();
@@ -956,16 +424,14 @@ function comanda(a, nueva) {
   const [clase, nombre] = tipoDe(a.evento);
   const div = document.createElement('article');
   div.className = 'comanda ' + clase + (nueva ? ' nueva' : '');
-  const top = document.createElement('div');
   const hora = document.createElement('div');
   hora.className = 'hora';
   const h1 = document.createElement('span'); h1.textContent = horaCorta(a.creado_en);
-  const h2 = document.createElement('span'); h2.className = 'marca-ia'; h2.textContent = a.con_ia ? 'GEMINI IA' : 'AUTOMÁTICO';
+  const h2 = document.createElement('span'); h2.className = 'marca-ia'; h2.textContent = a.con_ia ? 'Escrito por la IA' : 'Aviso automático';
   hora.append(h1, h2);
   const tipo = document.createElement('div'); tipo.className = 'tipo'; tipo.textContent = nombre;
   const p = document.createElement('p'); p.textContent = a.mensaje;
-  top.append(hora, tipo, p);
-  div.append(top);
+  div.append(hora, tipo, p);
   if (a.foto_url) {
     const img = document.createElement('img');
     img.src = a.foto_url; img.alt = 'Foto del momento del aviso'; img.loading = 'lazy';
