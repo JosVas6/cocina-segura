@@ -158,7 +158,7 @@ footer{margin:56px 0 30px;color:var(--pizarra-2);font-size:14px}
   <div class="plancha">
     <div class="lectura" id="lTemp"><div class="nombre">Temperatura</div><div class="valor" id="vTemp">--</div><div class="detalle" id="dTemp">Límite: --</div></div>
     <div class="lectura" id="lHum"><div class="nombre">Humedad</div><div class="valor" id="vHum">--</div><div class="detalle">Ambiente de la cocina</div></div>
-    <div class="lectura" id="lGas"><div class="nombre">Gas o humo</div><div class="valor" id="vGas">--</div><div class="detalle">Sensor MQ-2</div></div>
+    <div class="lectura" id="lGas"><div class="nombre">Gas o humo</div><div class="valor" id="vGas">--</div><div class="detalle" id="dGas">Sensor MQ-2</div></div>
     <div class="lectura" id="lMov"><div class="nombre">Movimiento</div><div class="valor" id="vMov">--</div><div class="detalle" id="dMov">Sensor PIR</div></div>
   </div>
 
@@ -171,7 +171,7 @@ footer{margin:56px 0 30px;color:var(--pizarra-2);font-size:14px}
       </div>
       <div>
         <h2>Cámara</h2>
-        <p class="bajada">Se actualiza cada 20 segundos.</p>
+        <p class="bajada">Se actualiza cada 3 segundos.</p>
         <div class="panel">
           <div class="camara" id="camara">Aún no hay foto</div>
           <div class="pie" id="camaraPie"></div>
@@ -227,6 +227,10 @@ footer{margin:56px 0 30px;color:var(--pizarra-2);font-size:14px}
         </div>
         <div class="panel" style="margin-top:18px">
           <div class="ajuste">
+            <label for="swGas">Sensor de gas o humo<small>Activa o apaga la detección y alertas del sensor MQ-2.</small></label>
+            <button class="interruptor" id="swGas" role="switch" aria-checked="true"></button>
+          </div>
+          <div class="ajuste">
             <label for="swMov">Alarma de movimiento<small>El buzzer suena y se crea un aviso cuando alguien se mueve.</small></label>
             <button class="interruptor" id="swMov" role="switch" aria-checked="true"></button>
           </div>
@@ -254,7 +258,7 @@ if (!configurada) $('configFalta').style.display = 'block';
 const sb = configurada ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const FOTO = SUPABASE_URL + '/storage/v1/object/public/fotos/actual.jpg';
 
-let config = { temp_limite: 35, alarma_movimiento: true };
+let config = { temp_limite: 35, alarma_movimiento: true, alarma_gas: true };
 let ultima = null;
 let lecturas = [];
 let alertas = [];
@@ -327,7 +331,7 @@ function pintarEstado() {
     e.dataset.nivel = 'sin';
     t.textContent = 'Sin señal del equipo';
     d.textContent = `La última lectura llegó a las ${horaLarga(ultima.creado_en)}. Revisa que la ESP32-CAM esté prendida y con wifi.`;
-  } else if (ultima.gas) {
+  } else if (ultima.gas && config.alarma_gas) {
     e.dataset.nivel = 'alerta';
     t.textContent = 'Hay gas o humo en la cocina';
     d.textContent = 'Apaga las hornillas, abre ventanas y no enciendas fuego hasta que el aire esté limpio.';
@@ -353,8 +357,10 @@ function pintarLecturas() {
   $('dTemp').textContent = `Límite: ${config.temp_limite} °C`;
   $('lTemp').className = 'lectura' + (t != null && t >= config.temp_limite ? ' mal' : '');
   $('vHum').innerHTML = h == null ? 'sin dato' : `${Math.round(h)}<small>%</small>`;
-  $('vGas').textContent = ultima.gas ? 'Detectado' : 'Normal';
-  $('lGas').className = 'lectura ' + (ultima.gas ? 'mal' : 'bien');
+  const gasActivo = ultima.gas && config.alarma_gas;
+  $('vGas').textContent = !config.alarma_gas ? 'Apagado' : (gasActivo ? 'Detectado' : 'Normal');
+  $('lGas').className = 'lectura ' + (!config.alarma_gas ? '' : (gasActivo ? 'mal' : 'bien'));
+  $('dGas').textContent = config.alarma_gas ? 'Sensor MQ-2 activo' : 'Sensor MQ-2 apagado';
   $('vMov').textContent = ultima.movimiento ? 'Sí' : 'No';
   $('lMov').className = 'lectura' + (ultima.movimiento && config.alarma_movimiento ? ' mal' : '');
   $('dMov').textContent = config.alarma_movimiento ? 'Alarma activada' : 'Alarma desactivada';
@@ -518,9 +524,17 @@ document.querySelectorAll('[data-horas]').forEach(btn => {
 
 // ================== ajustes ==================
 function pintarAjustes() {
+  $('swGas').setAttribute('aria-checked', config.alarma_gas ?? true);
   $('swMov').setAttribute('aria-checked', config.alarma_movimiento);
   if (document.activeElement !== $('limite')) $('limite').value = config.temp_limite;
 }
+$('swGas').onclick = async () => {
+  if (!sb) return;
+  const nuevo = !(config.alarma_gas ?? true);
+  config.alarma_gas = nuevo;
+  pintarAjustes(); pintarLecturas();
+  await sb.from('configuracion').update({ alarma_gas: nuevo }).eq('id', 1);
+};
 $('swMov').onclick = async () => {
   if (!sb) return;
   const nuevo = !config.alarma_movimiento;
@@ -546,7 +560,7 @@ async function cargar() {
     sb.from('alertas').select('*').order('creado_en', { ascending: false }).limit(20),
     sb.from('mensajes_chat').select('*').order('creado_en', { ascending: false }).limit(12)
   ]);
-  if (cfg.data) config = cfg.data;
+  if (cfg.data) config = { alarma_gas: true, ...cfg.data };
   lecturas = lec.data || [];
   if (lecturas.length) {
     ultima = lecturas[lecturas.length - 1];
@@ -577,7 +591,7 @@ function suscribir() {
       notificar(p.new.mensaje);
     })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'configuracion' }, p => {
-      config = p.new;
+      config = { alarma_gas: true, ...p.new };
       pintarAjustes(); pintarLecturas();
     })
     .subscribe();
@@ -587,7 +601,7 @@ crearGrafico();
 if (sb) {
   cargar().then(suscribir);
   refrescarFoto();
-  setInterval(refrescarFoto, 20000);
+  setInterval(refrescarFoto, 3000);
   setInterval(pintarEstado, 5000);
 }
 </script>
